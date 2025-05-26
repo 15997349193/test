@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tower of Hanoï</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Tower of Hanoï</h1>
+
+    <!-- Moved the message div here -->
+    <div id="message" class="message"></div>
+
+    <div class="game-container">
+        <!-- Peg A -->
+        <div class="peg-container" data-peg-id="pegA">
+            <div class="peg" id="pegA" data-peg="A">
+                <!-- Disks will be added here by JavaScript -->
+            </div>
+            <div class="label">A</div>
+        </div>
+        <!-- Peg B -->
+        <div class="peg-container" data-peg-id="pegB">
+            <div class="peg" id="pegB" data-peg="B"></div>
+            <div class="label">B</div>
+        </div>
+        <!-- Peg C -->
+        <div class="peg-container" data-peg-id="pegC">
+            <div class="peg" id="pegC" data-peg="C"></div>
+            <div class="label">C</div>
+        </div>
+    </div>
+    <div class="controls">
+        <label for="numDisks">Disks:</label>
+        <select id="numDisks">
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6" selected>6</option>
+            <option value="7">7</option>
+        </select>
+        <button id="resetButton">Reset Game</button>
+    </div>
+
+
+    <script src="script.js"></script>
+</body>
+</html>

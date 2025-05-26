@@ -1,0 +1,294 @@
+/* General body and layout */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Slightly more modern font */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: linear-gradient(to bottom, #e0f2f7, #b2ebf2); /* Subtle gradient background */
+    margin: 0; /* Remove default body margin */
+    padding-top: 40px; /* Add padding at the top */
+    min-height: 100vh; /* Ensure body takes at least full viewport height */
+    box-sizing: border-box; /* Include padding in element's total width and height */
+}
+
+h1 {
+    color: #004d40; /* Dark teal color */
+    margin-bottom: 15px; /* Reduced space below the title to make room for the message */
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.1); /* Subtle text shadow */
+}
+
+/* Message area - MODIFIED */
+.message {
+    margin-top: 0; /* No top margin needed after h1 */
+    margin-bottom: 20px; /* Space between message and game container */
+    padding: 12px 20px; /* Add padding */
+    border-radius: 5px;
+    min-height: 1.5em; /* Ensure height */
+    text-align: center; /* Center the message text */
+    width: 90%; /* Message can be wider */
+    max-width: 600px; /* Increased max width */
+    font-size: 1.2em; /* Increased font size */
+    font-weight: bold; /* Make text bold */
+    opacity: 0; /* Initially hidden */
+    transition: opacity 0.3s ease-in-out, background-color 0.3s ease-in-out, color 0.3s ease-in-out;
+    box-sizing: border-box;
+}
+
+/* Message visible state (when text is added by JS, opacity > 0 implicitly) */
+.message:not(:empty) {
+    opacity: 1; /* Fade in when content is present */
+}
+
+/* Specific message types */
+.message.success {
+    color: #004d40; /* Dark teal text */
+    background-color: #c8e6c9; /* Light green background */
+    border: 1px solid #a5d6a7; /* Green border */
+}
+
+.message.error {
+    color: #b71c1c; /* Dark red text */
+    background-color: #ffcdd2; /* Light red background */
+    border: 1px solid #ef9a9a; /* Red border */
+    /* Additional styles for error prominence */
+    /* Could add a pulse animation or stronger shadow if desired, but keeping it simple */
+}
+
+
+/* Game container - Holds the pegs */
+.game-container {
+    display: flex;
+    justify-content: space-around;
+    width: 90%; /* Slightly wider game area */
+    max-width: 700px; /* Increased max width */
+    /* margin-top handled by message margin-bottom */
+    margin-bottom: 20px; /* Space below game container */
+    background-color: #ffffff; /* White background for the game area */
+    padding: 30px 20px; /* Increased padding */
+    border-radius: 12px; /* More rounded corners */
+    box-shadow: 0 8px 16px rgba(0,0,0,0.2); /* Stronger shadow */
+    min-height: 300px; /* Ensure sufficient height */
+    gap: 20px; /* Increased space between containers */
+    position: relative; /* Needed for potential absolute positioning inside */
+}
+
+/* Peg container - The clickable/droppable area for each peg */
+.peg-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-grow: 1;
+    padding: 20px 10px; /* Increased padding for a larger drop zone */
+    border: 2px dashed transparent;
+    border-radius: 8px;
+    transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    position: relative;
+    box-sizing: border-box; /* Include padding/border in container size */
+}
+
+/* Style for the snap zone visual feedback */
+.peg-container.snap-zone-active {
+    background-color: rgba(0, 150, 136, 0.1); /* Light teal background */
+    border-color: rgba(0, 150, 136, 0.5); /* Dashed teal border */
+    box-shadow: 0 0 12px rgba(0, 150, 136, 0.4); /* More prominent glow */
+}
+
+/* Actual peg - The brown pole */
+.peg {
+    width: 12px; /* Slightly wider peg */
+    height: 220px; /* Slightly taller peg */
+    background-color: #a1887f; /* Softer brown color */
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    padding-bottom: 8px; /* Increased space at the bottom */
+    margin-bottom: 15px; /* More space between peg and label */
+    border-radius: 6px 6px 2px 2px; /* Slightly adjusted border-radius */
+    position: relative;
+    min-height: 220px;
+}
+
+/* Peg label (A, B, C) */
+.label {
+    font-weight: bold;
+    color: #333; /* Darker color for better contrast */
+    font-size: 1.1em; /* Slightly larger font */
+}
+
+/* Disks - The draggable elements */
+.disk {
+    height: 25px; /* Slightly taller disks */
+    border-radius: 12px; /* Match rounded corners */
+    margin-bottom: 3px; /* More space between disks */
+    cursor: grab;
+    transition: background-color 0.2s, opacity 0.2s, transform 0.2s; /* Add transform transition */
+    text-align: center;
+    color: white;
+    font-size: 14px; /* Slightly larger font */
+    line-height: 25px; /* Vertically center text */
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2); /* Slightly stronger shadow */
+    position: relative;
+    z-index: 10;
+    padding: 0 10px; /* Add some horizontal padding for text space */
+    box-sizing: border-box; /* Include padding in width calculations */
+    font-weight: bold;
+}
+
+/* Disk when being dragged */
+.disk.dragging {
+    opacity: 0.7; /* Slightly less transparent */
+    cursor: grabbing;
+    z-index: 20;
+    transform: translateY(-10px); /* Lift the disk slightly when dragging */
+}
+
+/* Disk widths and colors - Kept mostly as is, adjusted widths based on new max peg width */
+.disk[data-size="1"] { width: 70px; background-color: #4A90E2; } /* Bright Blue */
+.disk[data-size="2"] { width: 90px; background-color: #50E3C2; } /* Mint Green */
+.disk[data-size="3"] { width: 110px; background-color: #B8E986; } /* Light Green */
+.disk[data-size="4"] { width: 130px; background-color: #F8E71C; } /* Bright Yellow */
+.disk[data-size="5"] { width: 150px; background-color: #F5A623; } /* Orange */
+.disk[data-size="6"] { width: 170px; background-color: #D0021B; } /* Red */
+.disk[data-size="7"] { width: 190px; background-color: #BD10E0; } /* Purple */
+
+/* Controls area */
+.controls {
+    margin-top: 20px; /* More space above controls */
+    margin-bottom: 20px; /* Space below controls */
+    padding: 15px 25px; /* Add padding */
+    background-color: #e0f7fa; /* Light cyan background */
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* Subtle shadow */
+    display: flex;
+    align-items: center;
+    gap: 20px; /* Increased space between control elements */
+}
+
+.controls label {
+    font-weight: bold;
+    color: #00796b; /* Dark teal color */
+    font-size: 1em;
+}
+
+/* Select element styling */
+select#numDisks {
+     padding: 10px 15px; /* More padding */
+     border-radius: 5px;
+     border: 1px solid #b2ebf2; /* Light border */
+     background-color: #ffffff; /* White background */
+     font-size: 1em;
+     color: #333;
+     cursor: pointer;
+     outline: none; /* Remove default outline */
+     transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+     appearance: none; /* Remove default select arrow */
+     background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2300796b%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-6.5%200-13%205.7-13%2013.1%200%206.1%204.6%2010.7%2010.9%2012.7l128%20127.9c3.6%203.6%208.2%206.8%2013.1%206.8s9.5-3.1%2013.1-6.8L276.1%2092.5c5.1-5.1%205.1-13.3%200-18.3z%22%2F%3E%3C%2Fsvg%3E'); /* Custom arrow */
+     background-repeat: no-repeat;
+     background-position: right 10px top 50%;
+     background-size: 12px auto;
+     padding-right: 30px; /* Make space for the custom arrow */
+}
+
+select#numDisks:hover {
+    border-color: #00796b; /* Darker border on hover */
+}
+
+select#numDisks:focus {
+     border-color: #00bcd4; /* Highlight color on focus */
+     box-shadow: 0 0 5px rgba(0, 188, 212, 0.5);
+}
+
+
+/* Button styling */
+button#resetButton {
+    padding: 10px 20px; /* More padding */
+    cursor: pointer;
+    border: none;
+    background-color: #00796b; /* Dark teal button */
+    color: white;
+    border-radius: 5px; /* Match select border-radius */
+    transition: background-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    font-size: 1em;
+    font-weight: bold;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    outline: none;
+}
+
+button#resetButton:hover {
+    background-color: #004d40; /* Darker teal on hover */
+    box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+}
+
+button#resetButton:active {
+     background-color: #003530;
+     box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+
+/* Responsive adjustments (optional but good practice) */
+@media (max-width: 600px) {
+    .game-container {
+        flex-direction: column; /* Stack pegs vertically on small screens */
+        align-items: center; /* Center stacked pegs */
+        min-height: 600px; /* Adjust height for vertical layout */
+        gap: 30px; /* More space between vertical pegs */
+    }
+
+    .peg-container {
+         width: 100%; /* Allow containers to take full width */
+         flex-grow: 0; /* Don't grow */
+         padding: 15px 10px; /* Adjust container padding */
+    }
+
+    .peg {
+        height: 150px; /* Shorter pegs */
+        min-height: 150px;
+    }
+
+    .disk {
+        height: 20px; /* Shorter disks */
+        line-height: 20px;
+        border-radius: 10px;
+        font-size: 12px;
+    }
+     /* Adjust disk widths for smaller pegs */
+    .disk[data-size="1"] { width: 50px; }
+    .disk[data-size="2"] { width: 65px; }
+    .disk[data-size="3"] { width: 80px; }
+    .disk[data-size="4"] { width: 95px; }
+    .disk[data-size="5"] { width: 110px; }
+    .disk[data-size="6"] { width: 125px; }
+    .disk[data-size="7"] { width: 140px; }
+
+
+    .controls {
+        flex-direction: column; /* Stack controls vertically */
+        gap: 10px;
+        width: 90%;
+        padding: 15px;
+    }
+
+    select#numDisks, button#resetButton {
+        width: 100%; /* Make controls full width */
+        box-sizing: border-box;
+        text-align: center;
+    }
+
+    select#numDisks {
+        background-position: right 15px center; /* Adjust arrow position */
+        padding-right: 40px; /* More space for arrow + padding */
+    }
+
+     h1 {
+         font-size: 1.8em;
+         margin-bottom: 15px; /* Keep same as desktop for consistency relative to message */
+     }
+
+     /* Message adjustment for small screens */
+     .message {
+         width: 95%; /* Slightly wider on small screens */
+         padding: 10px;
+         font-size: 1em; /* Keep desktop size for prominence, or adjust slightly */
+         margin-bottom: 15px; /* Adjust margin below message */
+     }
+}
